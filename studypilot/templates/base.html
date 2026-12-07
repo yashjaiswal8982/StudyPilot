@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}StudyPilot — Show up. Grind daily. Level up.{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if current_user and not force_public_layout %}
+    <div class="app-shell">
+        <aside class="sidebar" id="app-sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-top">
+                <a href="{{ url_for('dashboard.index') }}" class="brand">
+                    <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="StudyPilot logo">
+                    <span>StudyPilot</span>
+                    <span class="brand-tag">XP</span>
+                </a>
+            </div>
+
+            <div class="sidebar-user">
+                <div class="avatar-circle" style="background-color: {{ current_user.avatar_color }};">
+                    {{ current_user.initials }}
+                </div>
+                <div class="sidebar-user-meta">
+                    <div class="sidebar-user-name">{{ current_user.full_name }}</div>
+                    <div class="sidebar-user-sub">
+                        @{{ current_user.username }} · Lv {{ current_user.progress.current_level if current_user.progress else 1 }}
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard.index') }}" class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+                    <span class="nav-icon">⚡</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{{ url_for('missions.index') }}" class="nav-item {% if request.endpoint and request.endpoint.startswith('missions.') %}active{% endif %}">
+                    <span class="nav-icon">🎯</span>
+                    <span>My Missions</span>
+                </a>
+                <a href="{{ url_for('achievements.index') }}" class="nav-item {% if request.endpoint == 'achievements.index' %}active{% endif %}">
+                    <span class="nav-icon">🏆</span>
+                    <span>Achievements</span>
+                </a>
+                <a href="{{ url_for('social.leaderboard') }}" class="nav-item {% if request.endpoint == 'social.leaderboard' %}active{% endif %}">
+                    <span class="nav-icon">📊</span>
+                    <span>Leaderboard</span>
+                </a>
+                <a href="{{ url_for('social.friends') }}" class="nav-item {% if request.endpoint in ('social.friends', 'social.friend_profile') %}active{% endif %}">
+                    <span class="nav-icon">👥</span>
+                    <span>Friends</span>
+                </a>
+                <a href="{{ url_for('social.challenges') }}" class="nav-item {% if request.endpoint == 'social.challenges' %}active{% endif %}">
+                    <span class="nav-icon">⚔️</span>
+                    <span>Challenges</span>
+                </a>
+                <a href="{{ url_for('profile.index') }}" class="nav-item {% if request.endpoint == 'profile.index' %}active{% endif %}">
+                    <span class="nav-icon">🪪</span>
+                    <span>Profile</span>
+                </a>
+                <a href="{{ url_for('profile.settings') }}" class="nav-item {% if request.endpoint and request.endpoint.startswith('profile.') and request.endpoint != 'profile.index' %}active{% endif %}">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <form action="{{ url_for('auth.logout') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="nav-item">
+                        <span class="nav-icon">🚪</span>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="mobile-topbar">
+                <a href="{{ url_for('dashboard.index') }}" class="brand">
+                    <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="StudyPilot logo">
+                    <span>StudyPilot</span>
+                </a>
+                <button
+                    type="button"
+                    id="mobile-menu-toggle"
+                    class="btn btn-secondary btn-sm"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded="false"
+                >
+                    Menu
+                </button>
+            </header>
+
+            <main class="page-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack" role="status" aria-live="polite">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">
+                                    <span>{{ message }}</span>
+                                    <button type="button" class="alert-close" data-dismiss-alert aria-label="Dismiss">&times;</button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+{% else %}
+    <header class="public-nav">
+        <div class="container public-nav-inner">
+            <a href="{{ url_for('main.landing') }}" class="brand">
+                <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="StudyPilot logo">
+                <span>StudyPilot</span>
+                <span class="brand-tag">Grindly</span>
+            </a>
+
+            <nav class="public-nav-links" aria-label="Landing Navigation">
+                <a href="{{ url_for('main.landing') }}#features">Features</a>
+                <a href="{{ url_for('main.landing') }}#how-it-works">How It Works</a>
+                <a href="{{ url_for('main.landing') }}#grindly-mindset">Grindly Mindset</a>
+            </nav>
+
+            <div class="public-nav-actions">
+                {% if current_user %}
+                    <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary btn-sm">Go to Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Login</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="container" style="padding-top: 1.25rem;">
+                    <div class="flash-stack" role="status" aria-live="polite">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                <span>{{ message }}</span>
+                                <button type="button" class="alert-close" data-dismiss-alert aria-label="Dismiss">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block public_content %}{% endblock %}
+    </main>
+{% endif %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

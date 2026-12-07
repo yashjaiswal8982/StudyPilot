@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set force_public_layout = true %}
+
+{% block title %}Login — StudyPilot{% endblock %}
+
+{% block public_content %}
+<section class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Welcome Back</h1>
+            <p>Log in to continue your streak and complete today's missions.</p>
+        </div>
+
+        <form method="post" action="{{ url_for('auth.login') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if next_url %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+            {% endif %}
+
+            <div class="form-group">
+                <label class="form-label" for="identifier">Email or Username</label>
+                <input
+                    class="form-control"
+                    type="text"
+                    id="identifier"
+                    name="identifier"
+                    value="{{ identifier }}"
+                    placeholder="you@university.edu or username"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input
+                    class="form-control"
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Log In</button>
+        </form>
+
+        <div class="auth-footer">
+            New to StudyPilot? <a href="{{ url_for('auth.register') }}">Create an account</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

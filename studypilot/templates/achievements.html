@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Achievements — StudyPilot{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Achievements &amp; Badges</h1>
+        <p class="page-subtitle">Automatically unlocked as you complete missions, build streaks, and earn XP.</p>
+    </div>
+    <span class="badge badge-level">{{ unlocked_count }} / {{ total_count }} Unlocked</span>
+</div>
+
+<section class="grid-3">
+    {% for item in items %}
+        <article class="card achievement-card {% if not item.unlocked %}locked{% endif %}">
+            <div class="card-header" style="margin-bottom: 0.25rem;">
+                <div class="achievement-icon">{{ item.achievement.icon }}</div>
+                {% if item.unlocked %}
+                    <span class="badge badge-status-completed">Unlocked</span>
+                {% else %}
+                    <span class="badge badge-status-pending">Locked</span>
+                {% endif %}
+            </div>
+            <h2 style="font-size: 1.08rem; font-weight: 700;">{{ item.achievement.name }}</h2>
+            <p class="text-muted" style="font-size: 0.9rem;">{{ item.achievement.description }}</p>
+            <div class="form-hint" style="margin-top: auto; padding-top: 0.5rem;">
+                <strong>Condition:</strong> {{ item.achievement.unlock_condition }}
+                {% if item.unlocked and item.unlocked_at %}
+                    <br><strong>Unlocked:</strong> {{ item.unlocked_at.strftime('%b %d, %Y') }}
+                {% endif %}
+            </div>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

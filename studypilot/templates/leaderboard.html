@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard — StudyPilot{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Leaderboard</h1>
+        <p class="page-subtitle">Real-time student rankings powered by verified XP transactions.</p>
+    </div>
+    <div class="row-wrap">
+        <a href="{{ url_for('social.leaderboard', tab='weekly') }}" class="btn {% if active_tab == 'weekly' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Weekly Leaderboard
+        </a>
+        <a href="{{ url_for('social.leaderboard', tab='overall') }}" class="btn {% if active_tab == 'overall' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Overall Leaderboard
+        </a>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            {% if active_tab == 'weekly' %}Weekly XP Standings{% else %}All-Time Overall Standings{% endif %}
+        </h2>
+        <span class="badge badge-level">
+            {% if active_tab == 'weekly' %}Current Week (Mon–Sun UTC){% else %}Lifetime Total XP{% endif %}
+        </span>
+    </div>
+
+    {% set rows = weekly_rows if active_tab == 'weekly' else overall_rows %}
+    {% if rows %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Student</th>
+                        <th>Level</th>
+                        <th>{% if active_tab == 'weekly' %}Weekly XP{% else %}Total XP{% endif %}</th>
+                        <th>Profile</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr class="{% if row.user.id == current_user.id %}row-highlight{% endif %}">
+                            <td>
+                                <strong>#{{ row.rank }}</strong>
+                                {% if row.rank == 1 %} 🥇{% elif row.rank == 2 %} 🥈{% elif row.rank == 3 %} 🥉{% endif %}
+                            </td>
+                            <td>
+                                <div class="row-wrap">
+                                    <div class="avatar-circle" style="width: 34px; height: 34px; font-size: 0.78rem; background-color: {{ row.user.avatar_color }};">
+                                        {{ row.user.initials }}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700;">
+                                            @{{ row.user.username }}
+                                            {% if row.user.id == current_user.id %}
+                                                <span class="badge badge-level">You</span>
+                                            {% endif %}
+                                        </div>
+                                        <small class="text-muted">{{ row.user.full_name }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-level">Level {{ row.level }}</span></td>
+                            <td>
+                                <span class="badge badge-xp">
+                                    {% if active_tab == 'weekly' %}{{ row.weekly_xp }} XP{% else %}{{ row.total_xp }} XP{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                {% if row.user.id == current_user.id %}
+                                    <a href="{{ url_for('profile.index') }}" class="btn btn-ghost btn-sm">Your Profile</a>
+                                {% else %}
+                                    <a href="{{ url_for('social.friend_profile', username=row.user.username) }}" class="btn btn-secondary btn-sm">View</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted">No students ranked yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

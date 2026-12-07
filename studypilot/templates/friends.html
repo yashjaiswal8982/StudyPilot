@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Friends — StudyPilot{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Friends &amp; Study Partners</h1>
+        <p class="page-subtitle">Search classmates by username, compare progress, and launch challenges.</p>
+    </div>
+</div>
+
+<section class="card" style="margin-bottom: 1.25rem;">
+    <h2 class="card-title" style="margin-bottom: 0.85rem;">Find Students</h2>
+    <form method="get" action="{{ url_for('social.friends') }}" class="filter-bar">
+        <div class="form-group">
+            <label class="form-label" for="search-q">Username</label>
+            <input class="form-control" type="text" id="search-q" name="q" value="{{ search_query }}" placeholder="Search by username (e.g., maya_lin)">
+        </div>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    {% if search_query %}
+        <div class="stack-sm" style="margin-top: 1rem;">
+            {% if search_results %}
+                {% for item in search_results %}
+                    {% set u = item.user %}
+                    {% set rel = item.relationship %}
+                    <div class="mission-row">
+                        <div class="row-wrap">
+                            <div class="avatar-circle" style="background-color: {{ u.avatar_color }};">{{ u.initials }}</div>
+                            <div>
+                                <a href="{{ url_for('social.friend_profile', username=u.username) }}" style="font-weight: 700;">
+                                    {{ u.full_name }} <span class="text-muted">@{{ u.username }}</span>
+                                </a>
+                                <div class="text-muted" style="font-size: 0.84rem;">
+                                    Level {{ u.progress.current_level if u.progress else 1 }} · {{ u.progress.total_xp if u.progress else 0 }} XP
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row-wrap">
+                            <a href="{{ url_for('social.friend_profile', username=u.username) }}" class="btn btn-secondary btn-sm">View Profile</a>
+                            {% if rel and rel.status == 'accepted' %}
+                                <span class="badge badge-status-completed">Friends ✓</span>
+                            {% elif rel and rel.status == 'pending' %}
+                                <span class="badge badge-status-pending">Pending</span>
+                            {% else %}
+                                <form method="post" action="{{ url_for('social.send_friend_request', target_id=u.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="q" value="{{ search_query }}">
+                                    <button type="submit" class="btn btn-primary btn-sm">Add Friend</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No students found matching "{{ search_query }}".</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+<div class="grid-2" style="margin-bottom: 1.25rem;">
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">Received Requests</h2>
+            <span class="badge badge-level">{{ received_requests|length }}</span>
+        </div>
+        {% if received_requests %}
+            <div class="stack-sm">
+                {% for req in received_requests %}
+                    <div class="mission-row">
+                        <div class="row-wrap">
+                            <div class="avatar-circle" style="background-color: {{ req.requester.avatar_color }};">{{ req.requester.initials }}</div>
+                            <div>
+                                <div style="font-weight: 700;">{{ req.requester.full_name }}</div>
+                                <small class="text-muted">@{{ req.requester.username }}</small>
+                            </div>
+                        </div>
+                        <div class="row-wrap">
+                            <form method="post" action="{{ url_for('social.accept_friend_request', friendship_id=req.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                            </form>
+                            <form method="post" action="{{ url_for('social.reject_friend_request', friendship_id=req.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">No pending incoming friend requests.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">Sent Requests</h2>
+            <span class="badge badge-status-pending">{{ sent_requests|length }}</span>
+        </div>
+        {% if sent_requests %}
+            <div class="stack-sm">
+                {% for req in sent_requests %}
+                    <div class="mission-row">
+                        <div class="row-wrap">
+                            <div class="avatar-circle" style="background-color: {{ req.addressee.avatar_color }};">{{ req.addressee.initials }}</div>
+                            <div>
+                                <div style="font-weight: 700;">{{ req.addressee.full_name }}</div>
+                                <small class="text-muted">@{{ req.addressee.username }} · Pending</small>
+                            </div>
+                        </div>
+                        <form method="post" action="{{ url_for('social.cancel_friend_request', friendship_id=req.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-ghost btn-sm">Cancel</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">No pending outgoing requests.</p>
+        {% endif %}
+    </section>
+</div>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Your Friends ({{ accepted_friends|length }})</h2>
+        <a href="{{ url_for('social.challenges') }}" class="btn btn-secondary btn-sm">Start a Challenge</a>
+    </div>
+    {% if accepted_friends %}
+        <div class="grid-2">
+            {% for rel, friend in accepted_friends %}
+                <div class="mission-row">
+                    <div class="row-wrap">
+                        <div class="avatar-circle" style="background-color: {{ friend.avatar_color }};">{{ friend.initials }}</div>
+                        <div>
+                            <a href="{{ url_for('social.friend_profile', username=friend.username) }}" style="font-weight: 700;">
+                                {{ friend.full_name }}
+                            </a>
+                            <div class="text-muted" style="font-size: 0.84rem;">
+                                @{{ friend.username }} · Lv {{ friend.progress.current_level if friend.progress else 1 }} · {{ friend.progress.total_xp if friend.progress else 0 }} XP
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row-wrap">
+                        <a href="{{ url_for('social.friend_profile', username=friend.username) }}" class="btn btn-secondary btn-sm">Compare</a>
+                        <form method="post" action="{{ url_for('social.remove_friend', friendship_id=rel.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm" data-confirm="Remove @{{ friend.username }} from your friends?">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">You haven't added any friends yet. Search by username above to connect!</p>
+    {% endif %}
+</section>
+{% endblock %}

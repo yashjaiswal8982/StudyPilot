@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Settings — StudyPilot{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Account Settings</h1>
+        <p class="page-subtitle">Manage your profile information, password, and active session.</p>
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="card-title" style="margin-bottom: 1rem;">Edit Profile</h2>
+        <form method="post" action="{{ url_for('profile.update_profile') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="full_name">Full Name</label>
+                <input class="form-control" type="text" id="full_name" name="full_name" value="{{ user.full_name }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="username">Username</label>
+                <input class="form-control" type="text" id="username" name="username" value="{{ user.username }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input class="form-control" type="email" id="email" name="email" value="{{ user.email }}" required>
+                <div class="form-hint">Your email is private and never shown to other students.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="bio">Bio</label>
+                <textarea class="form-control" id="bio" name="bio" placeholder="Share your major or study goals">{{ user.bio }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="avatar_color">Avatar Accent Color</label>
+                <select class="form-control" id="avatar_color" name="avatar_color">
+                    {% for color in avatar_palette %}
+                        <option value="{{ color }}" {% if user.avatar_color == color %}selected{% endif %}>{{ color }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+        </form>
+    </section>
+
+    <div class="stack-md">
+        <section class="card">
+            <h2 class="card-title" style="margin-bottom: 1rem;">Change Password</h2>
+            <form method="post" action="{{ url_for('profile.change_password') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label class="form-label" for="current_password">Current Password</label>
+                    <input class="form-control" type="password" id="current_password" name="current_password" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="new_password">New Password</label>
+                    <input class="form-control" type="password" id="new_password" name="new_password" placeholder="At least 8 characters" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">Confirm New Password</label>
+                    <input class="form-control" type="password" id="confirm_password" name="confirm_password" required>
+                </div>
+
+                <button type="submit" class="btn btn-secondary">Update Password</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title" style="margin-bottom: 0.75rem;">Account Information</h2>
+            <div class="activity-item">
+                <span class="text-muted">Member Since</span>
+                <span>{{ user.created_at.strftime('%B %d, %Y') }}</span>
+            </div>
+            <div class="activity-item">
+                <span class="text-muted">Username</span>
+                <span>@{{ user.username }}</span>
+            </div>
+            <div class="activity-item">
+                <span class="text-muted">Private Email</span>
+                <span>{{ user.email }}</span>
+            </div>
+            <form method="post" action="{{ url_for('auth.logout') }}" style="margin-top: 1rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger">Log Out</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

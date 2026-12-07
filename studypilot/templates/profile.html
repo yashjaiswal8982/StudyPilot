@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — StudyPilot{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row-wrap">
+        <div class="avatar-circle avatar-lg" style="background-color: {{ user.avatar_color }};">{{ user.initials }}</div>
+        <div>
+            <h1>{{ user.full_name }}</h1>
+            <p class="page-subtitle">@{{ user.username }} · {{ user.email }}</p>
+            {% if user.bio %}
+                <p style="font-size: 0.92rem; margin-top: 0.3rem;">{{ user.bio }}</p>
+            {% endif %}
+        </div>
+    </div>
+    <a href="{{ url_for('profile.settings') }}" class="btn btn-primary">Edit Profile</a>
+</div>
+
+<section class="grid-4" style="margin-bottom: 1.25rem;">
+    <div class="card stat-card">
+        <span class="stat-label">Current Level</span>
+        <div class="stat-value">Level {{ level_info.current_level }}</div>
+        <span class="stat-sub">{{ level_info.xp_to_next_level }} XP to next level</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Total XP</span>
+        <div class="stat-value text-xp">{{ progress.total_xp }} XP</div>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Current / Longest Streak</span>
+        <div class="stat-value">🔥 {{ live_streak }} days</div>
+        <span class="stat-sub">Best: {{ streak.longest_streak }} days</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Completed Missions</span>
+        <div class="stat-value">{{ progress.completed_missions_count }}</div>
+    </div>
+</section>
+
+<section class="card" style="margin-bottom: 1.25rem;">
+    <div class="card-header">
+        <h2 class="card-title">Level {{ level_info.current_level }} Progress</h2>
+        <span class="badge badge-level">{{ level_info.percent }}%</span>
+    </div>
+    <div class="progress-track">
+        <div class="progress-fill progress-fill-xp" style="width: {{ level_info.percent }}%;"></div>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Achievement Badges ({{ badges|length }})</h2>
+        <a href="{{ url_for('achievements.index') }}" class="btn btn-ghost btn-sm">View Catalog →</a>
+    </div>
+    {% if badges %}
+        <div class="grid-3">
+            {% for ua in badges %}
+                <div class="card" style="background: var(--bg-surface);">
+                    <div class="row-wrap" style="margin-bottom: 0.45rem;">
+                        <span style="font-size: 1.4rem;">{{ ua.achievement.icon }}</span>
+                        <strong>{{ ua.achievement.name }}</strong>
+                    </div>
+                    <p class="text-muted" style="font-size: 0.85rem;">{{ ua.achievement.description }}</p>
+                    <small class="text-muted">Unlocked {{ ua.unlocked_at.strftime('%b %d, %Y') }}</small>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">No achievements unlocked yet. Complete missions to earn your first badge!</p>
+    {% endif %}
+</section>
+{% endblock %}

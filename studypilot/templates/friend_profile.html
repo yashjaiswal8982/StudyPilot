@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}@{{ target.username }} — StudyPilot{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="row-wrap">
+        <div class="avatar-circle avatar-lg" style="background-color: {{ target.avatar_color }};">{{ target.initials }}</div>
+        <div>
+            <h1>{{ target.full_name }}</h1>
+            <p class="page-subtitle">@{{ target.username }} · Level {{ target_progress.current_level }}</p>
+            {% if target.bio %}
+                <p style="font-size: 0.9rem; margin-top: 0.35rem;">{{ target.bio }}</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="row-wrap">
+        <a href="{{ url_for('social.friends') }}" class="btn btn-secondary">← Back to Friends</a>
+        {% if not relationship or relationship.status == 'rejected' %}
+            <form method="post" action="{{ url_for('social.send_friend_request', target_id=target.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-primary">Add Friend</button>
+            </form>
+        {% elif relationship.status == 'accepted' %}
+            <span class="badge badge-status-completed">Friends ✓</span>
+        {% else %}
+            <span class="badge badge-status-pending">Request Pending</span>
+        {% endif %}
+    </div>
+</div>
+
+<section class="grid-4" style="margin-bottom: 1.25rem;">
+    <div class="card stat-card">
+        <span class="stat-label">Total XP</span>
+        <div class="stat-value text-xp">{{ target_progress.total_xp }} XP</div>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Current Level</span>
+        <div class="stat-value">Level {{ target_progress.current_level }}</div>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Current Streak</span>
+        <div class="stat-value">🔥 {{ live_streak }} days</div>
+        <span class="stat-sub">Longest: {{ target_streak.longest_streak }} days</span>
+    </div>
+    <div class="card stat-card">
+        <span class="stat-label">Completed Missions</span>
+        <div class="stat-value">{{ target_progress.completed_missions_count }}</div>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="card-title" style="margin-bottom: 1rem;">Head-to-Head Comparison</h2>
+        <div class="activity-item">
+            <span class="text-muted">Your Total XP vs @{{ target.username }}</span>
+            <strong>{{ me_progress.total_xp }} XP vs {{ target_progress.total_xp }} XP</strong>
+        </div>
+        <div class="activity-item">
+            <span class="text-muted">XP Difference</span>
+            {% if xp_diff > 0 %}
+                <span class="badge badge-xp">@{{ target.username }} leads by {{ xp_diff }} XP</span>
+            {% elif xp_diff < 0 %}
+                <span class="badge badge-status-completed">You lead by {{ (-xp_diff) }} XP</span>
+            {% else %}
+                <span class="badge badge-level">Tied at {{ me_progress.total_xp }} XP</span>
+            {% endif %}
+        </div>
+        <div class="activity-item">
+            <span class="text-muted">Level Comparison</span>
+            <strong>You: Lv {{ me_progress.current_level }} · @{{ target.username }}: Lv {{ target_progress.current_level }}</strong>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title" style="margin-bottom: 1rem;">Unlocked Achievement Badges</h2>
+        {% if badges %}
+            <div class="stack-sm">
+                {% for ua in badges %}
+                    <div class="activity-item">
+                        <div class="row-wrap">
+                            <span style="font-size: 1.25rem;">{{ ua.achievement.icon }}</span>
+                            <div>
+                                <div style="font-weight: 700;">{{ ua.achievement.name }}</div>
+                                <small class="text-muted">{{ ua.achievement.description }}</small>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">No achievement badges unlocked yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}{{ mission.title }} — StudyPilot{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ mission.title }}</h1>
+        <div class="mission-meta">
+            <span class="badge badge-{{ mission.difficulty.lower() }}">{{ mission.difficulty }}</span>
+            <span class="badge badge-xp">+{{ mission.xp_reward }} XP</span>
+            <span class="badge badge-category">{{ mission.category }}</span>
+            <span class="badge badge-status-{{ mission.status }}">{{ mission.status|capitalize }}</span>
+        </div>
+    </div>
+    <div class="row-wrap">
+        <a href="{{ url_for('missions.index') }}" class="btn btn-secondary">← Back to Missions</a>
+        {% if mission.status == 'pending' %}
+            <form method="post" action="{{ url_for('missions.complete', mission_id=mission.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="detail">
+                <button type="submit" class="btn btn-success">Mark Completed</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="card-title" style="margin-bottom: 1rem;">Edit Mission</h2>
+        <form method="post" action="{{ url_for('missions.edit', mission_id=mission.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="title">Mission Title</label>
+                <input class="form-control" type="text" id="title" name="title" value="{{ mission.title }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="description">Description</label>
+                <textarea class="form-control" id="description" name="description">{{ mission.description }}</textarea>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="category">Category</label>
+                    <select class="form-control" id="category" name="category">
+                        {% for cat in categories %}
+                            <option value="{{ cat }}" {% if mission.category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="difficulty">Difficulty</label>
+                    <select class="form-control" id="difficulty" name="difficulty" {% if mission.status == 'completed' %}disabled{% endif %}>
+                        {% for diff, xp in difficulty_xp.items() %}
+                            <option value="{{ diff }}" {% if mission.difficulty == diff %}selected{% endif %}>{{ diff }} (+{{ xp }} XP)</option>
+                        {% endfor %}
+                    </select>
+                    {% if mission.status == 'completed' %}
+                        <div class="form-hint">Difficulty cannot be changed after XP is awarded.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="deadline">Deadline</label>
+                <input
+                    class="form-control"
+                    type="datetime-local"
+                    id="deadline"
+                    name="deadline"
+                    value="{{ mission.deadline.strftime('%Y-%m-%dT%H:%M') if mission.deadline else '' }}"
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+    </section>
+
+    <section class="card stack-md">
+        <div>
+            <h2 class="card-title" style="margin-bottom: 0.75rem;">Mission Telemetry</h2>
+            <div class="activity-item">
+                <span class="text-muted">Status</span>
+                <strong>{{ mission.status|capitalize }}</strong>
+            </div>
+            <div class="activity-item">
+                <span class="text-muted">Backend XP Reward</span>
+                <strong class="text-xp">{{ mission.xp_reward }} XP</strong>
+            </div>
+            <div class="activity-item">
+                <span class="text-muted">Created</span>
+                <span>{{ mission.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+            </div>
+            <div class="activity-item">
+                <span class="text-muted">Deadline</span>
+                <span>{{ mission.deadline.strftime('%b %d, %Y %H:%M') if mission.deadline else 'No deadline' }}</span>
+            </div>
+            {% if mission.completed_at %}
+                <div class="activity-item">
+                    <span class="text-muted">Completed At</span>
+                    <span>{{ mission.completed_at.strftime('%b %d, %Y %H:%M') }}</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <form method="post" action="{{ url_for('missions.delete', mission_id=mission.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger" data-confirm="Delete this mission permanently?">Delete Mission</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

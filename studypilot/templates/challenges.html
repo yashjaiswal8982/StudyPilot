@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Friend Challenges — StudyPilot{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Friend Challenges</h1>
+        <p class="page-subtitle">Compete head-to-head with friends. Eligible challenge winners earn +{{ reward_xp }} bonus XP.</p>
+    </div>
+</div>
+
+<section class="card" style="margin-bottom: 1.35rem;">
+    <div class="card-header">
+        <h2 class="card-title">Create a Challenge</h2>
+        <span class="badge badge-xp">+{{ reward_xp }} XP Winner Bonus</span>
+    </div>
+    {% if accepted_friends %}
+        <form method="post" action="{{ url_for('social.create_challenge') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="challenge_type">Challenge Type</label>
+                    <select class="form-control" id="challenge_type" name="challenge_type" required>
+                        {% for key, spec in challenge_types.items() %}
+                            <option value="{{ key }}">{{ spec.label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="challenge_title">Custom Title (Optional)</label>
+                    <input class="form-control" type="text" id="challenge_title" name="title" placeholder="e.g., Midterm Week Grind">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="challenge_desc">Description (Optional)</label>
+                <input class="form-control" type="text" id="challenge_desc" name="description" placeholder="Friendly rules or motivation">
+            </div>
+            <div class="form-group">
+                <span class="form-label">Invite Friends</span>
+                <div class="row-wrap">
+                    {% for _, friend in accepted_friends %}
+                        <label class="badge badge-category" style="cursor: pointer; padding: 0.45rem 0.75rem;">
+                            <input type="checkbox" name="friend_ids" value="{{ friend.id }}" style="margin-right: 0.35rem;">
+                            @{{ friend.username }} (Lv {{ friend.progress.current_level if friend.progress else 1 }})
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Launch Challenge</button>
+        </form>
+    {% else %}
+        <p class="text-muted">
+            Add at least one friend first to launch a challenge.
+            <a href="{{ url_for('social.friends') }}" style="color: #a78bfa; font-weight: 600;">Go to Friends →</a>
+        </p>
+    {% endif %}
+</section>
+
+{% if invited_items %}
+<section class="card" style="margin-bottom: 1.35rem;">
+    <div class="card-header">
+        <h2 class="card-title">Pending Invitations</h2>
+        <span class="badge badge-xp">{{ invited_items|length }}</span>
+    </div>
+    <div class="stack-sm">
+        {% for c, part in invited_items %}
+            <div class="mission-row">
+                <div>
+                    <div class="mission-title">{{ c.title }}</div>
+                    <p class="text-muted" style="font-size: 0.88rem;">{{ c.description }}</p>
+                    <div class="mission-meta">
+                        <span class="badge badge-category">From @{{ c.creator.username }}</span>
+                        <span class="badge badge-xp">+{{ c.reward_xp }} XP Bounty</span>
+                        <span class="text-muted" style="font-size: 0.8rem;">Ends {{ c.end_date.strftime('%b %d, %Y') }}</span>
+                    </div>
+                </div>
+                <div class="row-wrap">
+                    <form method="post" action="{{ url_for('social.respond_challenge', challenge_id=c.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="accept">
+                        <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                    </form>
+                    <form method="post" action="{{ url_for('social.respond_challenge', challenge_id=c.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="decline">
+                        <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="card" style="margin-bottom: 1.35rem;">
+    <div class="card-header">
+        <h2 class="card-title">Active Challenges ({{ active_items|length }})</h2>
+    </div>
+    {% if active_items %}
+        <div class="grid-2">
+            {% for c, part in active_items %}
+                <article class="card" style="background: var(--bg-surface);">
+                    <div class="card-header">
+                        <h3 class="card-title">{{ c.title }}</h3>
+                        <span class="badge badge-status-completed">Active</span>
+                    </div>
+                    <p class="text-muted" style="font-size: 0.88rem; margin-bottom: 0.75rem;">{{ c.description }}</p>
+                    <div class="mission-meta" style="margin-bottom: 0.9rem;">
+                        <span class="badge badge-xp">+{{ c.reward_xp }} XP Winner</span>
+                        <span class="text-muted" style="font-size: 0.78rem;">
+                            {{ c.start_date.strftime('%b %d') }} → {{ c.end_date.strftime('%b %d, %Y') }}
+                        </span>
+                    </div>
+
+                    <div class="stack-sm">
+                        {% for p in c.participants if p.status != 'declined' %}
+                            <div>
+                                <div class="row-wrap" style="justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.25rem;">
+                                    <span>
+                                        @{{ p.user.username }}
+                                        {% if p.status == 'invited' %}<small class="text-muted">(Invited)</small>{% endif %}
+                                    </span>
+                                    <strong>
+                                        {{ p.progress_value }}{% if c.goal_target %} / {{ c.goal_target }}{% endif %}
+                                        {{ 'missions' if c.metric == 'missions' else 'XP' }}
+                                    </strong>
+                                </div>
+                                {% if c.goal_target %}
+                                    {% set pct = [100, ((p.progress_value / c.goal_target) * 100)|round|int]|min %}
+                                    <div class="progress-track" style="height: 8px;">
+                                        <div class="progress-fill" style="width: {{ pct }}%;"></div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">No active challenges right now. Launch one above or accept an invitation.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title">Completed Challenges ({{ completed_items|length }})</h2>
+    </div>
+    {% if completed_items %}
+        <div class="grid-2">
+            {% for c, part in completed_items %}
+                <article class="card" style="background: var(--bg-surface);">
+                    <div class="card-header">
+                        <h3 class="card-title">{{ c.title }}</h3>
+                        <span class="badge badge-level">Completed</span>
+                    </div>
+                    <p class="text-muted" style="font-size: 0.86rem; margin-bottom: 0.65rem;">
+                        {{ c.start_date.strftime('%b %d') }} → {{ c.end_date.strftime('%b %d, %Y') }}
+                    </p>
+                    <p style="margin-bottom: 0.75rem;">
+                        {% if c.winner %}
+                            <span class="badge badge-xp">🏆 Winner: @{{ c.winner.username }} (+{{ c.reward_xp }} XP)</span>
+                        {% else %}
+                            <span class="badge badge-status-pending">Ended with no eligible winner</span>
+                        {% endif %}
+                    </p>
+                    <div class="stack-sm">
+                        {% for p in c.participants if p.status == 'accepted' %}
+                            <div class="activity-item">
+                                <span>@{{ p.user.username }}</span>
+                                <strong>{{ p.progress_value }} {{ 'missions' if c.metric == 'missions' else 'XP' }}</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">Completed challenges and winners will appear here.</p>
+    {% endif %}
+</section>
+{% endblock %}

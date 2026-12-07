@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% set force_public_layout = true %}
+
+{% block title %}StudyPilot — Show up. Grind daily. Level up.{% endblock %}
+
+{% block public_content %}
+<section class="hero">
+    <div class="container">
+        <div class="hero-eyebrow">⚡ The Grindly Mindset · Gamified Academic Productivity</div>
+        <h1>Show up. Grind daily. <span class="text-gradient">Level up.</span></h1>
+        <p class="hero-subtitle">
+            StudyPilot transforms ordinary academic task lists into an engaging progression system.
+            Turn lectures, assignments, and exam prep into missions—earn XP, protect daily streaks,
+            unlock badges, and climb weekly leaderboards with your friends.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Get Started</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-lg">Login</a>
+        </div>
+
+        <div class="hero-preview card">
+            <div class="hero-preview-bar">
+                <div class="hero-preview-dots">
+                    <span></span><span></span><span></span>
+                </div>
+                <span class="badge badge-level">Level 4 · Focus Architect</span>
+                <span class="badge badge-xp">🔥 7-Day Streak · +50 XP Bonus</span>
+            </div>
+            <div class="grid-3 hero-preview-grid">
+                <div class="preview-stat">
+                    <span class="text-muted">Mission Difficulty</span>
+                    <strong>Hard · +50 XP</strong>
+                    <small class="text-muted">Complete Algorithms Lab #4</small>
+                </div>
+                <div class="preview-stat">
+                    <span class="text-muted">Level Progression</span>
+                    <strong class="text-xp">540 / 700 XP</strong>
+                    <div class="progress-track" style="margin-top: 0.45rem;">
+                        <div class="progress-fill progress-fill-xp" style="width: 77%;"></div>
+                    </div>
+                </div>
+                <div class="preview-stat">
+                    <span class="text-muted">Weekly Friend Challenge</span>
+                    <strong>4 / 5 Missions</strong>
+                    <small class="text-muted">+30 XP Winner Bounty</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="features" class="landing-section">
+    <div class="container">
+        <div class="section-heading">
+            <span class="section-tag">Core System</span>
+            <h2>Built for Academic Discipline, Not Passive Checklists</h2>
+            <p class="text-muted">
+                Ordinary to-do apps let tasks pile up silently. StudyPilot rewards every study session with measurable progression.
+            </p>
+        </div>
+
+        <div class="grid-3">
+            <article class="card card-interactive feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Complete Missions</h3>
+                <p class="text-muted">
+                    Organize studying, assignments, exam prep, and projects into structured missions with Easy, Medium, or Hard difficulty.
+                </p>
+            </article>
+            <article class="card card-interactive feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Earn XP and Level Up</h3>
+                <p class="text-muted">
+                    Every completed mission awards verified backend XP—10, 25, or 50 XP—pushing you across progressively higher levels.
+                </p>
+            </article>
+            <article class="card card-interactive feature-card">
+                <div class="feature-icon">🔥</div>
+                <h3>Maintain Daily Streaks</h3>
+                <p class="text-muted">
+                    Complete at least one mission every calendar day to grow your streak and earn a +50 XP bonus at 7 days.
+                </p>
+            </article>
+            <article class="card card-interactive feature-card">
+                <div class="feature-icon">🏆</div>
+                <h3>Unlock Achievements</h3>
+                <p class="text-muted">
+                    Earn milestone badges like First Mission, Consistency Starter, Weekly Warrior, XP Collector, and Early Bird.
+                </p>
+            </article>
+            <article class="card card-interactive feature-card">
+                <div class="feature-icon">⚔️</div>
+                <h3>Challenge Friends</h3>
+                <p class="text-muted">
+                    Add classmates, compare levels, and launch 3-day or 7-day productivity challenges with a +30 XP winner reward.
+                </p>
+            </article>
+            <article class="card card-interactive feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Track Your Progress</h3>
+                <p class="text-muted">
+                    Monitor weekly completion stats, XP history, and your real-time standing on Weekly and Overall leaderboards.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section id="how-it-works" class="landing-section landing-section-alt">
+    <div class="container">
+        <div class="section-heading">
+            <span class="section-tag">Workflow</span>
+            <h2>How StudyPilot Works</h2>
+            <p class="text-muted">Three simple steps between planning your coursework and building unstoppable consistency.</p>
+        </div>
+
+        <div class="grid-3">
+            <div class="card step-card">
+                <div class="step-number">01</div>
+                <h3>Create Academic Missions</h3>
+                <p class="text-muted">
+                    Log your chapters, problem sets, or revision blocks with a category, deadline, and difficulty tier.
+                </p>
+            </div>
+            <div class="card step-card">
+                <div class="step-number">02</div>
+                <h3>Execute &amp; Claim XP</h3>
+                <p class="text-muted">
+                    Mark missions complete to trigger verified XP awards, daily streak updates, bonus multipliers, and automatic badge checks.
+                </p>
+            </div>
+            <div class="card step-card">
+                <div class="step-number">03</div>
+                <h3>Compete &amp; Level Up</h3>
+                <p class="text-muted">
+                    Stay accountable with friends, climb the weekly leaderboard, and win head-to-head study challenges.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="grindly-mindset" class="landing-section">
+    <div class="container">
+        <div class="card mindset-banner">
+            <div class="mindset-copy">
+                <span class="section-tag">Philosophy</span>
+                <h2>The Grindly Mindset</h2>
+                <p class="text-muted">
+                    Ordinary task managers treat every checkbox the same and punish you with endless red overdue badges.
+                    <strong>The Grindly Mindset</strong> is built on a sharper truth: consistency outperforms occasional cramming.
+                </p>
+                <p class="text-muted" style="margin-top: 0.75rem;">
+                    When you show up daily, tackle hard assignments instead of avoiding them, and track every small win as XP,
+                    discipline becomes visible, social, and genuinely rewarding.
+                </p>
+                <div style="margin-top: 1.4rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Join StudyPilot</a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">Sign In</a>
+                </div>
+            </div>
+
+            <div class="mindset-compare">
+                <div class="compare-box">
+                    <h4>Ordinary To-Do Apps</h4>
+                    <ul>
+                        <li>Static checklists with zero feedback</li>
+                        <li>No reward for finishing tough assignments</li>
+                        <li>Solo experience with no accountability</li>
+                    </ul>
+                </div>
+                <div class="compare-box compare-box-highlight">
+                    <h4>StudyPilot</h4>
+                    <ul>
+                        <li>Difficulty-weighted XP &amp; level progression</li>
+                        <li>Daily streaks &amp; automatic achievement badges</li>
+                        <li>Friends, leaderboards &amp; XP-backed challenges</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="site-footer">
+    <div class="container site-footer-inner">
+        <div class="brand">
+            <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="StudyPilot logo">
+            <span>StudyPilot</span>
+        </div>
+        <p>A Gamified Platform for Student Productivity and Goal Achievement · Show up. Grind daily. Level up.</p>
+    </div>
+</footer>
+{% endblock %}
