@@ -5,8 +5,9 @@ import os
 import click
 from dotenv import load_dotenv
 from flask import Flask, g, render_template, session
+from werkzeug.middleware.proxy_fix import ProxyFix
 
-from config import CONFIG_MAP
+from config import CONFIG_MAP, normalize_database_url
 from studypilot.extensions import csrf, db
 from studypilot.models import User
 from studypilot.routes.achievements import achievements_bp
@@ -33,6 +34,16 @@ def create_app(config_name: str | None = None) -> Flask:
         static_folder="static",
     )
     app.config.from_object(config_cls)
+
+    if config_name != "testing":
+        app.config["SQLALCHEMY_DATABASE_URI"] = normalize_database_url(
+            os.environ.get("DATABASE_URL")
+        )
+        if os.environ.get("SECRET_KEY"):
+            app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+
+    if config_name == "production":
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     # Initialize extensions
     db.init_app(app)

@@ -2,6 +2,8 @@
 
 from datetime import timedelta
 
+from sqlalchemy.exc import IntegrityError
+
 from studypilot.extensions import db
 from studypilot.models import (
     Achievement,
@@ -84,7 +86,10 @@ def seed_achievements() -> None:
             db.session.add(Achievement(**item))
             added = True
     if added:
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
 
 
 def seed_demo_data() -> bool:

@@ -4,11 +4,15 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 BASE_DIR = Path(__file__).resolve().parent
 INSTANCE_DIR = BASE_DIR / "instance"
 
 
-def _normalize_database_url(raw_url: str | None) -> str:
+def normalize_database_url(raw_url: str | None) -> str:
     """Normalize DATABASE_URL for SQLAlchemy and PostgreSQL compatibility."""
     if not raw_url:
         INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
@@ -26,7 +30,7 @@ class BaseConfig:
     """Shared defaults across environments."""
 
     SECRET_KEY = os.environ.get("SECRET_KEY") or "dev-only-insecure-secret-key-change-me"
-    SQLALCHEMY_DATABASE_URI = _normalize_database_url(os.environ.get("DATABASE_URL"))
+    SQLALCHEMY_DATABASE_URI = normalize_database_url(os.environ.get("DATABASE_URL"))
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_pre_ping": True,

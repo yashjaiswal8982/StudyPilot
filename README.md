@@ -111,7 +111,23 @@ After running `flask --app app seed-demo`, you can log in with any of these fict
 
 ---
 
-## PostgreSQL Deployment Configuration
+## Render Blueprint Deployment
+
+StudyPilot includes a root [render.yaml](render.yaml) Blueprint defining:
+- A Python web service named `studypilot` running `gunicorn --bind 0.0.0.0:$PORT app:app`
+- A Render PostgreSQL database named `studypilot-db` linked via `DATABASE_URL` (`fromDatabase` `connectionString`)
+- Automatic `SECRET_KEY` generation (`generateValue: true`) and `/health` health check
+
+To deploy on Render:
+1. Push this repository to GitHub (ensure `.env` and `instance/` are not committed).
+2. In the Render Dashboard, choose **New + -> Blueprint** and select your repository.
+3. Render automatically provisions `studypilot-db` and `studypilot` from `render.yaml`.
+4. Optionally seed demo accounts once from the Render Shell:
+   ```bash
+   flask --app app seed-demo
+   ```
+
+## PostgreSQL Configuration (Manual / Custom Hosts)
 
 By default, StudyPilot uses SQLite at `instance/studypilot.db`. To deploy with PostgreSQL:
 
@@ -122,7 +138,7 @@ By default, StudyPilot uses SQLite at `instance/studypilot.db`. To deploy with P
    DATABASE_URL=postgresql+psycopg://db_user:db_password@host:5432/studypilot
    ```
    (`postgres://` and `postgresql://` URLs are automatically normalized to `postgresql+psycopg://`.)
-4. Run `flask --app app init-db` against the production database.
+4. Run `flask --app app init-db` against the production database (or let app startup create any missing tables non-destructively).
 
 ---
 
